@@ -1,0 +1,69 @@
+name: Relatar um bug
+description: O plugin não faz o que o README diz.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tire de tudo o que colar: tokens, ids de sessão, transcrições, caminhos pessoais e o texto de instruções privadas. Para uma vulnerabilidade, não abra issue: use o reporte privado descrito no `SECURITY.md`.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Antes de abrir
+      options:
+        - label: Reproduzi com a versão mais recente da `main`.
+          required: true
+        - label: Procurei nas issues abertas e fechadas e não achei esta.
+          required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Versão do plugin
+      description: A de `hermes plugins list`, ou o `version` de `workstreams/plugin.yaml`.
+      placeholder: 0.2.23
+    validations:
+      required: true
+  - type: input
+    id: hermes-version
+    attributes:
+      label: Versão ou commit do Hermes
+      description: A saída de `hermes --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Onde o coordenador roda
+      options:
+        - App desktop
+        - CLI ou TUI
+        - Plataforma de mensagens
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: O que aconteceu
+      description: A ferramenta chamada (`work_start`, `work_send`, ...), os argumentos e a resposta, sem dados privados.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Como reproduzir
+      description: Cada passo e cada comando como você os fez.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: As linhas de `workstreams:` do log do gateway, se houver, sem segredos.
+      render: text

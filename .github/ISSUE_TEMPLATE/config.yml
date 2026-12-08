@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/Electivus/hermes-workstreams/security/advisories/new
+    about: Relate pelo reporte privado de vulnerabilidades do GitHub. Não abra issue pública.

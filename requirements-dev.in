@@ -1,0 +1,6 @@
+# Test and lint tools for CI and local runs. Compile the pinned, hashed lock with:
+#   uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt
+pytest
+websockets
+pyyaml
+ruff

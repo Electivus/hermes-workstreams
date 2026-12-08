@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the floor in pyproject.toml; 3.14 is what Hermes ships.
+        python: ['3.11', '3.14']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # HEAD^1: the base branch's tip for a pull request's merge commit, the previous main for a push.
+          # The first commit of a new repository has none; check_version.py passes on it.
+          fetch-depth: 2
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Version above the base
+        if: github.event_name != 'workflow_dispatch'
+        run: python scripts/check_version.py --base HEAD^1
+      - name: Install pinned test tools
+        run: python -m pip install --require-hashes --no-deps -r requirements-dev.txt
+      - name: Lint
+        run: python -m ruff check .
+      - name: Test
+        run: python -m pytest
+
+  # Replaces the push ruleset, which GitHub turns off when a repository becomes public. Reads no secret.
+  # It keeps a forbidden file from merging into main, not from being pushed to another branch. GitHub requires it
+  # on main only once .github/repository-policy.json is applied; until then the ruleset requires CI alone.
+  check-forbidden:
+    name: check-forbidden
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No secret, database, key or large file is tracked
+        run: python3 scripts/check_forbidden.py
+
+  result:
+    # The status the default-branch ruleset requires for the tests, whatever the matrix holds.
+    name: CI
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every test job to pass
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = success

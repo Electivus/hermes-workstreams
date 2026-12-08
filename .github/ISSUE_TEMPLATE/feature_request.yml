@@ -1,0 +1,17 @@
+name: Pedir uma função
+description: Peça uma mudança no que o plugin faz.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: O problema
+      description: O que você não consegue fazer hoje, e em que uso (coordenador no app, no CLI, em outro perfil...).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: O que você propõe
+    validations:
+      required: true

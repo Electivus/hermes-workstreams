@@ -1,0 +1,27 @@
+name: workstreams
+version: 0.2.30
+description: "A chat starts, steers and hears back from persistent Hermes sessions (workstreams) in project folders."
+author: Electivus
+license: MIT
+homepage: https://github.com/Electivus/hermes-workstreams
+kind: standalone
+requires_hermes: ">=0.23.1"
+platforms:
+  - macos
+  - linux
+provides_tools:
+  - work_start
+  - work_send
+  - work_read
+  - work_list
+  - work_stop
+  - work_close
+  - work_cleanup
+provides_hooks:
+  - post_llm_call
+  - on_session_end
+  - on_human_input_request
+  - on_human_input_resolved
+  - post_compaction
+  - pre_llm_call
+  - post_tool_call
